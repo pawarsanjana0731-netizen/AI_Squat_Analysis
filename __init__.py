@@ -1,0 +1,1 @@
+"""AI squat analysis application."""

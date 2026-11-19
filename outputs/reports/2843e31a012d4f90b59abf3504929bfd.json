@@ -1,0 +1,913 @@
+{
+  "video": {
+    "filename": "8837221-uhd_2160_4096_25fps.mp4",
+    "duration_seconds": 25.56,
+    "fps": 25.0,
+    "frame_width": 1440,
+    "frame_height": 2732,
+    "processed_frames": 639
+  },
+  "overall_summary": "11 criterion/criteria do not meet standard; 14 meet standard; 10 cannot be assessed.",
+  "repetition_count": 5,
+  "barbell_tracking": {
+    "method": "user-selected ROI + Lucas-Kanade optical flow",
+    "enabled": true,
+    "tracked_points": 639,
+    "status": "Tracked \u2014 verify visually that the bar path is accurate"
+  },
+  "limitations": [
+    "All angles are 2D image-plane estimates; they are not 3D measurements.",
+    "Hip crease depth is estimated from body proportion landmarks, not from clothing crease detection.",
+    "Stance width and toe angle (Ref. pp. 22-23) cannot be assessed from a side view.",
+    "Lateral knee tracking / 'knees out' (Ref. pp. 24-25) cannot be assessed from a side view.",
+    "Barbell tracking requires a manually placed ROI and may drift if the bar is obscured.",
+    "Measurement accuracy improves when the lifter is filmed from directly to the side."
+  ],
+  "source_document": "The Squat - Starting Strength: Basic Barbell Training (Ref. pages 1-35 / Combined PDF pages 4-38)",
+  "repetitions": [
+    {
+      "repetition": 1,
+      "start_frame": 13,
+      "bottom_frame": 50,
+      "end_frame": 87,
+      "bottom_timestamp": "00:00:02.00",
+      "measurements": {
+        "knee_angle_degrees": 82.4,
+        "hip_angle_degrees": 62.1,
+        "back_angle_from_horizontal_degrees": 49.9,
+        "torso_angle_from_vertical_degrees": 40.1,
+        "hip_drop_relative_to_knee_px": -52.5,
+        "head_tilt_degrees": 14.8,
+        "bar_midfoot_offset_ratio": 1.025,
+        "midfoot_point": {
+          "x": 646.87,
+          "y": 2353.74,
+          "visibility": 0.992,
+          "is_observed": false,
+          "type": "estimated_midpoint"
+        }
+      },
+      "rep_metrics": {
+        "bar_midfoot_max_offset_ratio": 1.103,
+        "bar_midfoot_bottom_offset_ratio": 1.025,
+        "hip_drive_ascent_ratio": 0.67
+      },
+      "landmark_side": "right",
+      "landmark_confidence": 0.999,
+      "landmark_visibility": {
+        "shoulder": 1.0,
+        "hip": 1.0,
+        "knee": 0.999,
+        "ankle": 0.999,
+        "heel": 0.992,
+        "foot_index": 0.998,
+        "ear": 1.0,
+        "eye": 1.0,
+        "midfoot": 0.992
+      },
+      "barbell_at_bottom": {
+        "center": [
+          808.91455078125,
+          1366.564697265625
+        ],
+        "confidence": 1.0,
+        "box": [
+          629,
+          1230,
+          360,
+          273
+        ],
+        "point_count": 100
+      },
+      "findings": [
+        {
+          "repetition": 1,
+          "criterion": "Squat Depth (Hip Crease vs. Top of Patella)",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": "hip_drop_relative_to_knee_px",
+            "value": -52.5,
+            "unit": "px (below knee if positive)",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "At bottom (frame 50), hip crease remained 52.5px above the top of patella.",
+          "feedback": "Squat deeper: ensure the crease of the hip joint drops below the top of the patella at the bottom position before ascending.",
+          "uncertainty": "Hip crease and patella are estimated from 2D side-view body landmarks and apparel contours.",
+          "source_reference": "Ref. pp. 5, 18, 20 (Fig. 2-1, Fig. 2-10; PDF pp. 5, 18, 20)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Barbell Balance Over Midfoot",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": "bar_horizontal_offset_from_midfoot_ratio",
+            "value": 1.103,
+            "unit": "fraction of foot length",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Barbell drifted 110.3% forward of the midfoot balance point.",
+          "feedback": "Keep the barbell moving in a straight vertical line directly over the center of your foot.",
+          "uncertainty": "Requires clear visibility of both foot endpoints (heel and toe) and barbell tracking.",
+          "source_reference": "Ref. pp. 9, 11, 13, 14 (Fig. 2-5, Fig. 2-7; PDF pp. 9, 11, 13, 14)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Torso / Back Angle Inclination",
+          "result": "Meets standard",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": "back_angle_from_horizontal_degrees",
+            "value": 49.9,
+            "unit": "degrees from horizontal",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Back angle measured 49.9\u00b0 from horizontal, representing appropriate forward inclination.",
+          "feedback": "Torso angle was consistent with proper back inclination under the bar.",
+          "uncertainty": "Torso angle is estimated in the 2D image plane between shoulder and hip landmarks relative to the horizontal floor.",
+          "source_reference": "Ref. pp. 12, 14, 25, 35, 38 (Fig. 2-5, Fig. 2-13, Fig. 2-22; PDF pp. 12, 14, 25, 35, 38)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Hip Drive Initiation",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": "hip_drive_ascent_ratio",
+            "value": 0.67,
+            "unit": "ratio",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Chest lifted before the hips drove upward (hip-to-chest ascent ratio: 0.67).",
+          "feedback": "Drive your hips straight up out of the bottom of the squat instead of lifting the chest.",
+          "uncertainty": "Calculated by comparing the initial vertical velocity of the hips versus shoulders upon rebound from bottom.",
+          "source_reference": "Ref. pp. 4, 25-26, 38 (Fig. 2-14; PDF pp. 4, 25-26, 38)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Head and Eye Gaze Direction",
+          "result": "Meets standard",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": "head_tilt_degrees",
+            "value": 14.8,
+            "unit": "degrees relative to torso",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Head remained aligned with neutral cervical spine (tilt: 14.8\u00b0).",
+          "feedback": "Good neutral head position with downward focus.",
+          "uncertainty": "Evaluated from ear/eye to shoulder-neck segment orientation in the 2D plane.",
+          "source_reference": "Ref. pp. 26-29, 38 (Fig. 2-15, Fig. 2-16; PDF pp. 26-29, 38)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Stance Width and Toe Angle",
+          "result": "Cannot assess",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Stance Width and Toe Angle cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate stance width and toe angle, position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess from a 2D side-view video. Requires a front, rear, or overhead camera view to measure stance width and toe angle.",
+          "source_reference": "Ref. pp. 22-23 (Fig. 2-12; PDF pp. 22-23)"
+        },
+        {
+          "repetition": 1,
+          "criterion": "Knee Lateral Tracking (Knees Shoved Out)",
+          "result": "Cannot assess",
+          "timestamp": "00:00:02.00",
+          "frame": 50,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Knee Lateral Tracking (Knees Shoved Out) cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate knee lateral tracking (knees shoved out), position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess lateral knee tracking (knees shoved out vs. knee valgus collapse) from a side view. Requires a front or rear view.",
+          "source_reference": "Ref. pp. 17, 24-25, 36, 38 (Fig. 2-13; PDF pp. 17, 24-25, 36, 38)"
+        }
+      ]
+    },
+    {
+      "repetition": 2,
+      "start_frame": 134,
+      "bottom_frame": 171,
+      "end_frame": 208,
+      "bottom_timestamp": "00:00:06.84",
+      "measurements": {
+        "knee_angle_degrees": 73.8,
+        "hip_angle_degrees": 52.0,
+        "back_angle_from_horizontal_degrees": 47.9,
+        "torso_angle_from_vertical_degrees": 42.1,
+        "hip_drop_relative_to_knee_px": -20.7,
+        "head_tilt_degrees": 23.1,
+        "bar_midfoot_offset_ratio": 0.759,
+        "midfoot_point": {
+          "x": 728.93,
+          "y": 2479.2,
+          "visibility": 0.994,
+          "is_observed": false,
+          "type": "estimated_midpoint"
+        }
+      },
+      "rep_metrics": {
+        "bar_midfoot_max_offset_ratio": 0.767,
+        "bar_midfoot_bottom_offset_ratio": 0.759,
+        "hip_drive_ascent_ratio": 0.84
+      },
+      "landmark_side": "right",
+      "landmark_confidence": 0.999,
+      "landmark_visibility": {
+        "shoulder": 1.0,
+        "hip": 1.0,
+        "knee": 0.999,
+        "ankle": 0.999,
+        "heel": 0.994,
+        "foot_index": 0.998,
+        "ear": 1.0,
+        "eye": 1.0,
+        "midfoot": 0.994
+      },
+      "barbell_at_bottom": {
+        "center": [
+          872.193359375,
+          1420.6793212890625
+        ],
+        "confidence": 1.0,
+        "box": [
+          692,
+          1284,
+          360,
+          273
+        ],
+        "point_count": 100
+      },
+      "findings": [
+        {
+          "repetition": 2,
+          "criterion": "Squat Depth (Hip Crease vs. Top of Patella)",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": "hip_drop_relative_to_knee_px",
+            "value": -20.7,
+            "unit": "px (below knee if positive)",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "At bottom (frame 171), hip crease remained 20.7px above the top of patella.",
+          "feedback": "Squat deeper: ensure the crease of the hip joint drops below the top of the patella at the bottom position before ascending.",
+          "uncertainty": "Hip crease and patella are estimated from 2D side-view body landmarks and apparel contours.",
+          "source_reference": "Ref. pp. 5, 18, 20 (Fig. 2-1, Fig. 2-10; PDF pp. 5, 18, 20)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Barbell Balance Over Midfoot",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": "bar_horizontal_offset_from_midfoot_ratio",
+            "value": 0.767,
+            "unit": "fraction of foot length",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Barbell drifted 76.7% forward of the midfoot balance point.",
+          "feedback": "Keep the barbell moving in a straight vertical line directly over the center of your foot.",
+          "uncertainty": "Requires clear visibility of both foot endpoints (heel and toe) and barbell tracking.",
+          "source_reference": "Ref. pp. 9, 11, 13, 14 (Fig. 2-5, Fig. 2-7; PDF pp. 9, 11, 13, 14)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Torso / Back Angle Inclination",
+          "result": "Meets standard",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": "back_angle_from_horizontal_degrees",
+            "value": 47.9,
+            "unit": "degrees from horizontal",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Back angle measured 47.9\u00b0 from horizontal, representing appropriate forward inclination.",
+          "feedback": "Torso angle was consistent with proper back inclination under the bar.",
+          "uncertainty": "Torso angle is estimated in the 2D image plane between shoulder and hip landmarks relative to the horizontal floor.",
+          "source_reference": "Ref. pp. 12, 14, 25, 35, 38 (Fig. 2-5, Fig. 2-13, Fig. 2-22; PDF pp. 12, 14, 25, 35, 38)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Hip Drive Initiation",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": "hip_drive_ascent_ratio",
+            "value": 0.84,
+            "unit": "ratio",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Chest lifted before the hips drove upward (hip-to-chest ascent ratio: 0.84).",
+          "feedback": "Drive your hips straight up out of the bottom of the squat instead of lifting the chest.",
+          "uncertainty": "Calculated by comparing the initial vertical velocity of the hips versus shoulders upon rebound from bottom.",
+          "source_reference": "Ref. pp. 4, 25-26, 38 (Fig. 2-14; PDF pp. 4, 25-26, 38)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Head and Eye Gaze Direction",
+          "result": "Meets standard",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": "head_tilt_degrees",
+            "value": 23.1,
+            "unit": "degrees relative to torso",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Head remained aligned with neutral cervical spine (tilt: 23.1\u00b0).",
+          "feedback": "Good neutral head position with downward focus.",
+          "uncertainty": "Evaluated from ear/eye to shoulder-neck segment orientation in the 2D plane.",
+          "source_reference": "Ref. pp. 26-29, 38 (Fig. 2-15, Fig. 2-16; PDF pp. 26-29, 38)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Stance Width and Toe Angle",
+          "result": "Cannot assess",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Stance Width and Toe Angle cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate stance width and toe angle, position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess from a 2D side-view video. Requires a front, rear, or overhead camera view to measure stance width and toe angle.",
+          "source_reference": "Ref. pp. 22-23 (Fig. 2-12; PDF pp. 22-23)"
+        },
+        {
+          "repetition": 2,
+          "criterion": "Knee Lateral Tracking (Knees Shoved Out)",
+          "result": "Cannot assess",
+          "timestamp": "00:00:06.84",
+          "frame": 171,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Knee Lateral Tracking (Knees Shoved Out) cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate knee lateral tracking (knees shoved out), position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess lateral knee tracking (knees shoved out vs. knee valgus collapse) from a side view. Requires a front or rear view.",
+          "source_reference": "Ref. pp. 17, 24-25, 36, 38 (Fig. 2-13; PDF pp. 17, 24-25, 36, 38)"
+        }
+      ]
+    },
+    {
+      "repetition": 3,
+      "start_frame": 262,
+      "bottom_frame": 299,
+      "end_frame": 336,
+      "bottom_timestamp": "00:00:11.96",
+      "measurements": {
+        "knee_angle_degrees": 73.6,
+        "hip_angle_degrees": 62.0,
+        "back_angle_from_horizontal_degrees": 57.1,
+        "torso_angle_from_vertical_degrees": 32.9,
+        "hip_drop_relative_to_knee_px": -22.5,
+        "head_tilt_degrees": 0.3,
+        "bar_midfoot_offset_ratio": 0.852,
+        "midfoot_point": {
+          "x": 625.79,
+          "y": 2296.61,
+          "visibility": 0.993,
+          "is_observed": false,
+          "type": "estimated_midpoint"
+        }
+      },
+      "rep_metrics": {
+        "bar_midfoot_max_offset_ratio": 0.924,
+        "bar_midfoot_bottom_offset_ratio": 0.852,
+        "hip_drive_ascent_ratio": 1.07
+      },
+      "landmark_side": "right",
+      "landmark_confidence": 0.999,
+      "landmark_visibility": {
+        "shoulder": 1.0,
+        "hip": 1.0,
+        "knee": 0.999,
+        "ankle": 0.999,
+        "heel": 0.993,
+        "foot_index": 0.998,
+        "ear": 1.0,
+        "eye": 1.0,
+        "midfoot": 0.993
+      },
+      "barbell_at_bottom": {
+        "center": [
+          766.63427734375,
+          1320.765625
+        ],
+        "confidence": 1.0,
+        "box": [
+          587,
+          1184,
+          360,
+          273
+        ],
+        "point_count": 100
+      },
+      "findings": [
+        {
+          "repetition": 3,
+          "criterion": "Squat Depth (Hip Crease vs. Top of Patella)",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": "hip_drop_relative_to_knee_px",
+            "value": -22.5,
+            "unit": "px (below knee if positive)",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "At bottom (frame 299), hip crease remained 22.5px above the top of patella.",
+          "feedback": "Squat deeper: ensure the crease of the hip joint drops below the top of the patella at the bottom position before ascending.",
+          "uncertainty": "Hip crease and patella are estimated from 2D side-view body landmarks and apparel contours.",
+          "source_reference": "Ref. pp. 5, 18, 20 (Fig. 2-1, Fig. 2-10; PDF pp. 5, 18, 20)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Barbell Balance Over Midfoot",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": "bar_horizontal_offset_from_midfoot_ratio",
+            "value": 0.924,
+            "unit": "fraction of foot length",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Barbell drifted 92.4% forward of the midfoot balance point.",
+          "feedback": "Keep the barbell moving in a straight vertical line directly over the center of your foot.",
+          "uncertainty": "Requires clear visibility of both foot endpoints (heel and toe) and barbell tracking.",
+          "source_reference": "Ref. pp. 9, 11, 13, 14 (Fig. 2-5, Fig. 2-7; PDF pp. 9, 11, 13, 14)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Torso / Back Angle Inclination",
+          "result": "Meets standard",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": "back_angle_from_horizontal_degrees",
+            "value": 57.1,
+            "unit": "degrees from horizontal",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Back angle measured 57.1\u00b0 from horizontal, representing appropriate forward inclination.",
+          "feedback": "Torso angle was consistent with proper back inclination under the bar.",
+          "uncertainty": "Torso angle is estimated in the 2D image plane between shoulder and hip landmarks relative to the horizontal floor.",
+          "source_reference": "Ref. pp. 12, 14, 25, 35, 38 (Fig. 2-5, Fig. 2-13, Fig. 2-22; PDF pp. 12, 14, 25, 35, 38)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Hip Drive Initiation",
+          "result": "Meets standard",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": "hip_drive_ascent_ratio",
+            "value": 1.07,
+            "unit": "ratio",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Ascent was initiated with hip drive (relative hip ascent velocity ratio: 1.07).",
+          "feedback": "Effective hip drive observed out of the bottom position.",
+          "uncertainty": "Calculated by comparing the initial vertical velocity of the hips versus shoulders upon rebound from bottom.",
+          "source_reference": "Ref. pp. 4, 25-26, 38 (Fig. 2-14; PDF pp. 4, 25-26, 38)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Head and Eye Gaze Direction",
+          "result": "Meets standard",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": "head_tilt_degrees",
+            "value": 0.3,
+            "unit": "degrees relative to torso",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Head remained aligned with neutral cervical spine (tilt: 0.3\u00b0).",
+          "feedback": "Good neutral head position with downward focus.",
+          "uncertainty": "Evaluated from ear/eye to shoulder-neck segment orientation in the 2D plane.",
+          "source_reference": "Ref. pp. 26-29, 38 (Fig. 2-15, Fig. 2-16; PDF pp. 26-29, 38)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Stance Width and Toe Angle",
+          "result": "Cannot assess",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Stance Width and Toe Angle cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate stance width and toe angle, position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess from a 2D side-view video. Requires a front, rear, or overhead camera view to measure stance width and toe angle.",
+          "source_reference": "Ref. pp. 22-23 (Fig. 2-12; PDF pp. 22-23)"
+        },
+        {
+          "repetition": 3,
+          "criterion": "Knee Lateral Tracking (Knees Shoved Out)",
+          "result": "Cannot assess",
+          "timestamp": "00:00:11.96",
+          "frame": 299,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Knee Lateral Tracking (Knees Shoved Out) cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate knee lateral tracking (knees shoved out), position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess lateral knee tracking (knees shoved out vs. knee valgus collapse) from a side view. Requires a front or rear view.",
+          "source_reference": "Ref. pp. 17, 24-25, 36, 38 (Fig. 2-13; PDF pp. 17, 24-25, 36, 38)"
+        }
+      ]
+    },
+    {
+      "repetition": 4,
+      "start_frame": 398,
+      "bottom_frame": 435,
+      "end_frame": 472,
+      "bottom_timestamp": "00:00:17.40",
+      "measurements": {
+        "knee_angle_degrees": 71.3,
+        "hip_angle_degrees": 57.4,
+        "back_angle_from_horizontal_degrees": 54.8,
+        "torso_angle_from_vertical_degrees": 35.2,
+        "hip_drop_relative_to_knee_px": -11.7,
+        "head_tilt_degrees": 6.9,
+        "bar_midfoot_offset_ratio": 0.986,
+        "midfoot_point": {
+          "x": 482.05,
+          "y": 2234.22,
+          "visibility": 0.994,
+          "is_observed": false,
+          "type": "estimated_midpoint"
+        }
+      },
+      "rep_metrics": {
+        "bar_midfoot_max_offset_ratio": 1.002,
+        "bar_midfoot_bottom_offset_ratio": 0.986,
+        "hip_drive_ascent_ratio": 0.92
+      },
+      "landmark_side": "right",
+      "landmark_confidence": 0.999,
+      "landmark_visibility": {
+        "shoulder": 1.0,
+        "hip": 1.0,
+        "knee": 0.999,
+        "ankle": 0.999,
+        "heel": 0.994,
+        "foot_index": 0.998,
+        "ear": 1.0,
+        "eye": 1.0,
+        "midfoot": 0.994
+      },
+      "barbell_at_bottom": {
+        "center": [
+          641.3536987304688,
+          1257.0184326171875
+        ],
+        "confidence": 1.0,
+        "box": [
+          461,
+          1121,
+          360,
+          273
+        ],
+        "point_count": 100
+      },
+      "findings": [
+        {
+          "repetition": 4,
+          "criterion": "Squat Depth (Hip Crease vs. Top of Patella)",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": "hip_drop_relative_to_knee_px",
+            "value": -11.7,
+            "unit": "px (below knee if positive)",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "At bottom (frame 435), hip crease remained 11.7px above the top of patella.",
+          "feedback": "Squat deeper: ensure the crease of the hip joint drops below the top of the patella at the bottom position before ascending.",
+          "uncertainty": "Hip crease and patella are estimated from 2D side-view body landmarks and apparel contours.",
+          "source_reference": "Ref. pp. 5, 18, 20 (Fig. 2-1, Fig. 2-10; PDF pp. 5, 18, 20)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Barbell Balance Over Midfoot",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": "bar_horizontal_offset_from_midfoot_ratio",
+            "value": 1.002,
+            "unit": "fraction of foot length",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Barbell drifted 100.2% forward of the midfoot balance point.",
+          "feedback": "Keep the barbell moving in a straight vertical line directly over the center of your foot.",
+          "uncertainty": "Requires clear visibility of both foot endpoints (heel and toe) and barbell tracking.",
+          "source_reference": "Ref. pp. 9, 11, 13, 14 (Fig. 2-5, Fig. 2-7; PDF pp. 9, 11, 13, 14)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Torso / Back Angle Inclination",
+          "result": "Meets standard",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": "back_angle_from_horizontal_degrees",
+            "value": 54.8,
+            "unit": "degrees from horizontal",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Back angle measured 54.8\u00b0 from horizontal, representing appropriate forward inclination.",
+          "feedback": "Torso angle was consistent with proper back inclination under the bar.",
+          "uncertainty": "Torso angle is estimated in the 2D image plane between shoulder and hip landmarks relative to the horizontal floor.",
+          "source_reference": "Ref. pp. 12, 14, 25, 35, 38 (Fig. 2-5, Fig. 2-13, Fig. 2-22; PDF pp. 12, 14, 25, 35, 38)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Hip Drive Initiation",
+          "result": "Meets standard",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": "hip_drive_ascent_ratio",
+            "value": 0.92,
+            "unit": "ratio",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Ascent was initiated with hip drive (relative hip ascent velocity ratio: 0.92).",
+          "feedback": "Effective hip drive observed out of the bottom position.",
+          "uncertainty": "Calculated by comparing the initial vertical velocity of the hips versus shoulders upon rebound from bottom.",
+          "source_reference": "Ref. pp. 4, 25-26, 38 (Fig. 2-14; PDF pp. 4, 25-26, 38)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Head and Eye Gaze Direction",
+          "result": "Meets standard",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": "head_tilt_degrees",
+            "value": 6.9,
+            "unit": "degrees relative to torso",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Head remained aligned with neutral cervical spine (tilt: 6.9\u00b0).",
+          "feedback": "Good neutral head position with downward focus.",
+          "uncertainty": "Evaluated from ear/eye to shoulder-neck segment orientation in the 2D plane.",
+          "source_reference": "Ref. pp. 26-29, 38 (Fig. 2-15, Fig. 2-16; PDF pp. 26-29, 38)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Stance Width and Toe Angle",
+          "result": "Cannot assess",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Stance Width and Toe Angle cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate stance width and toe angle, position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess from a 2D side-view video. Requires a front, rear, or overhead camera view to measure stance width and toe angle.",
+          "source_reference": "Ref. pp. 22-23 (Fig. 2-12; PDF pp. 22-23)"
+        },
+        {
+          "repetition": 4,
+          "criterion": "Knee Lateral Tracking (Knees Shoved Out)",
+          "result": "Cannot assess",
+          "timestamp": "00:00:17.40",
+          "frame": 435,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Knee Lateral Tracking (Knees Shoved Out) cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate knee lateral tracking (knees shoved out), position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess lateral knee tracking (knees shoved out vs. knee valgus collapse) from a side view. Requires a front or rear view.",
+          "source_reference": "Ref. pp. 17, 24-25, 36, 38 (Fig. 2-13; PDF pp. 17, 24-25, 36, 38)"
+        }
+      ]
+    },
+    {
+      "repetition": 5,
+      "start_frame": 539,
+      "bottom_frame": 576,
+      "end_frame": 613,
+      "bottom_timestamp": "00:00:23.04",
+      "measurements": {
+        "knee_angle_degrees": 67.6,
+        "hip_angle_degrees": 53.5,
+        "back_angle_from_horizontal_degrees": 54.2,
+        "torso_angle_from_vertical_degrees": 35.8,
+        "hip_drop_relative_to_knee_px": 3.7,
+        "head_tilt_degrees": 12.7,
+        "bar_midfoot_offset_ratio": 0.844,
+        "midfoot_point": {
+          "x": 435.15,
+          "y": 2311.97,
+          "visibility": 0.995,
+          "is_observed": false,
+          "type": "estimated_midpoint"
+        }
+      },
+      "rep_metrics": {
+        "bar_midfoot_max_offset_ratio": 0.934,
+        "bar_midfoot_bottom_offset_ratio": 0.844,
+        "hip_drive_ascent_ratio": 1.03
+      },
+      "landmark_side": "right",
+      "landmark_confidence": 0.999,
+      "landmark_visibility": {
+        "shoulder": 1.0,
+        "hip": 1.0,
+        "knee": 0.999,
+        "ankle": 0.999,
+        "heel": 0.995,
+        "foot_index": 0.998,
+        "ear": 1.0,
+        "eye": 1.0,
+        "midfoot": 0.995
+      },
+      "barbell_at_bottom": {
+        "center": [
+          585.47900390625,
+          1264.26171875
+        ],
+        "confidence": 1.0,
+        "box": [
+          405,
+          1128,
+          360,
+          273
+        ],
+        "point_count": 100
+      },
+      "findings": [
+        {
+          "repetition": 5,
+          "criterion": "Squat Depth (Hip Crease vs. Top of Patella)",
+          "result": "Meets standard",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": "hip_drop_relative_to_knee_px",
+            "value": 3.7,
+            "unit": "px (below knee if positive)",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "At the bottom (frame 576), hip crease dropped below top of patella by 3.7px (knee angle: 67.6\u00b0).",
+          "feedback": "Good depth. The hip joint crease dropped below the top of the patella.",
+          "uncertainty": "Hip crease and patella are estimated from 2D side-view body landmarks and apparel contours.",
+          "source_reference": "Ref. pp. 5, 18, 20 (Fig. 2-1, Fig. 2-10; PDF pp. 5, 18, 20)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Barbell Balance Over Midfoot",
+          "result": "Does not meet standard",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": "bar_horizontal_offset_from_midfoot_ratio",
+            "value": 0.934,
+            "unit": "fraction of foot length",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Barbell drifted 93.4% forward of the midfoot balance point.",
+          "feedback": "Keep the barbell moving in a straight vertical line directly over the center of your foot.",
+          "uncertainty": "Requires clear visibility of both foot endpoints (heel and toe) and barbell tracking.",
+          "source_reference": "Ref. pp. 9, 11, 13, 14 (Fig. 2-5, Fig. 2-7; PDF pp. 9, 11, 13, 14)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Torso / Back Angle Inclination",
+          "result": "Meets standard",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": "back_angle_from_horizontal_degrees",
+            "value": 54.2,
+            "unit": "degrees from horizontal",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Back angle measured 54.2\u00b0 from horizontal, representing appropriate forward inclination.",
+          "feedback": "Torso angle was consistent with proper back inclination under the bar.",
+          "uncertainty": "Torso angle is estimated in the 2D image plane between shoulder and hip landmarks relative to the horizontal floor.",
+          "source_reference": "Ref. pp. 12, 14, 25, 35, 38 (Fig. 2-5, Fig. 2-13, Fig. 2-22; PDF pp. 12, 14, 25, 35, 38)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Hip Drive Initiation",
+          "result": "Meets standard",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": "hip_drive_ascent_ratio",
+            "value": 1.03,
+            "unit": "ratio",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Ascent was initiated with hip drive (relative hip ascent velocity ratio: 1.03).",
+          "feedback": "Effective hip drive observed out of the bottom position.",
+          "uncertainty": "Calculated by comparing the initial vertical velocity of the hips versus shoulders upon rebound from bottom.",
+          "source_reference": "Ref. pp. 4, 25-26, 38 (Fig. 2-14; PDF pp. 4, 25-26, 38)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Head and Eye Gaze Direction",
+          "result": "Meets standard",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": "head_tilt_degrees",
+            "value": 12.7,
+            "unit": "degrees relative to torso",
+            "type": "image_plane_estimate"
+          },
+          "explanation": "Head remained aligned with neutral cervical spine (tilt: 12.7\u00b0).",
+          "feedback": "Good neutral head position with downward focus.",
+          "uncertainty": "Evaluated from ear/eye to shoulder-neck segment orientation in the 2D plane.",
+          "source_reference": "Ref. pp. 26-29, 38 (Fig. 2-15, Fig. 2-16; PDF pp. 26-29, 38)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Stance Width and Toe Angle",
+          "result": "Cannot assess",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Stance Width and Toe Angle cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate stance width and toe angle, position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess from a 2D side-view video. Requires a front, rear, or overhead camera view to measure stance width and toe angle.",
+          "source_reference": "Ref. pp. 22-23 (Fig. 2-12; PDF pp. 22-23)"
+        },
+        {
+          "repetition": 5,
+          "criterion": "Knee Lateral Tracking (Knees Shoved Out)",
+          "result": "Cannot assess",
+          "timestamp": "00:00:23.04",
+          "frame": 576,
+          "measurement": {
+            "name": null,
+            "value": null,
+            "unit": null,
+            "type": "unavailable"
+          },
+          "explanation": "Knee Lateral Tracking (Knees Shoved Out) cannot be verified from a 2D side-view camera angle. A front, rear, or overhead view is required to assess lateral geometry.",
+          "feedback": "To evaluate knee lateral tracking (knees shoved out), position an additional camera directly facing or behind the lifter.",
+          "uncertainty": "Cannot assess lateral knee tracking (knees shoved out vs. knee valgus collapse) from a side view. Requires a front or rear view.",
+          "source_reference": "Ref. pp. 17, 24-25, 36, 38 (Fig. 2-13; PDF pp. 17, 24-25, 36, 38)"
+        }
+      ]
+    }
+  ],
+  "output_paths": {
+    "annotated_video": "C:\\Users\\Sanjana Pawar\\OneDrive\\Desktop\\AIML project\\AI_Squat_Analysis\\outputs\\annotated_videos\\2843e31a012d4f90b59abf3504929bfd.mp4",
+    "report_json": "C:\\Users\\Sanjana Pawar\\OneDrive\\Desktop\\AIML project\\AI_Squat_Analysis\\outputs\\reports\\2843e31a012d4f90b59abf3504929bfd.json"
+  }
+}
