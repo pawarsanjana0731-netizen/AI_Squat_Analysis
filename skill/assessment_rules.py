@@ -77,7 +77,7 @@ def assess_repetition(
         is_side_assessable = crit.get("side_view_assessable", True)
         uncertainty_note = crit.get("uncertainty_note", "2D image plane estimation.")
 
-        # If a criterion cannot be assessed from a 2D side view, report 'Cannot assess'
+        # These criteria remain ungraded until verified acceptance ranges exist.
         if not is_side_assessable:
             finding = AssessmentFinding(
                 repetition=rep_num,
@@ -92,14 +92,17 @@ def assess_repetition(
                     type="unavailable",
                 ),
                 explanation=(
-                    f"{crit_name} cannot be verified from a 2D side-view camera angle. "
-                    "A front, rear, or overhead view is required to assess lateral geometry."
+                    f"{crit_name} may have estimated measurements in the report, but "
+                    "verified acceptance ranges are not available to assign PASS or FAIL."
                 ),
                 feedback=(
-                    f"To evaluate {crit_name.lower()}, position an additional camera directly facing "
-                    "or behind the lifter."
+                    "Use the estimated measurements for reference only. Add source-backed "
+                    "acceptance ranges before assigning PASS or FAIL."
                 ),
-                uncertainty=uncertainty_note,
+                uncertainty=(
+                    "MediaPipe landmark estimates are approximate; verified acceptance "
+                    "ranges are not available."
+                ),
                 source_reference=source_ref,
             )
             findings.append(finding.model_dump())

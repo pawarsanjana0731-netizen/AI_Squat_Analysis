@@ -18,8 +18,13 @@ import unittest
 # Ensure the package root is importable
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from AI_Squat_Analysis.modules.angle_calculator import vector_angle_degrees, back_angle_from_horizontal
+from AI_Squat_Analysis.modules.angle_calculator import (
+    back_angle_from_horizontal,
+    calculate_bilateral_estimates,
+    vector_angle_degrees,
+)
 from AI_Squat_Analysis.modules.rep_counter import detect_repetitions
+from AI_Squat_Analysis.modules.squat_analyzer import _compute_rep_metrics
 from AI_Squat_Analysis.skill.assessment_rules import load_standards, assess_repetition
 
 
@@ -74,6 +79,76 @@ class TestAngleCalculator(unittest.TestCase):
         self.assertAlmostEqual(angle, 0.0, places=1)
 
 
+class TestBilateralEstimates(unittest.TestCase):
+
+    def test_estimates_stance_toe_and_knee_alignment_from_world_landmarks(self):
+        sides = {
+            "left": {
+                "shoulder": {"x": -0.2, "y": 1.4, "z": 0.0},
+                "hip": {"x": -0.15, "y": 0.9, "z": 0.0},
+                "heel": {"x": -0.15, "y": 0.0, "z": 0.0},
+                "foot_index": {"x": -0.207735, "y": 0.0, "z": 0.1},
+                "ankle": {"x": -0.15, "y": 0.0, "z": 0.0},
+                "knee": {"x": -0.18, "y": 0.4, "z": 0.03},
+            },
+            "right": {
+                "shoulder": {"x": 0.2, "y": 1.4, "z": 0.0},
+                "hip": {"x": 0.15, "y": 0.9, "z": 0.0},
+                "heel": {"x": 0.15, "y": 0.0, "z": 0.0},
+                "foot_index": {"x": 0.207735, "y": 0.0, "z": 0.1},
+                "ankle": {"x": 0.15, "y": 0.0, "z": 0.0},
+                "knee": {"x": 0.18, "y": 0.4, "z": 0.03},
+            },
+        }
+        pose = {
+            "bilateral_points": {
+                side: {
+                    name: {"visibility": 0.9}
+                    for name in landmarks
+                }
+                for side, landmarks in sides.items()
+            },
+            "bilateral_world_points": sides,
+        }
+
+        estimates = calculate_bilateral_estimates(pose)
+
+        self.assertAlmostEqual(estimates["stance_width_to_shoulder_width_ratio"], 0.75, places=3)
+        self.assertAlmostEqual(estimates["left_toe_out_angle_degrees"], 30.0, places=1)
+        self.assertAlmostEqual(estimates["right_toe_out_angle_degrees"], 30.0, places=1)
+        self.assertIsNotNone(estimates["left_knee_toe_alignment_degrees"])
+        self.assertIsNotNone(estimates["right_knee_toe_alignment_degrees"])
+
+    def test_missing_bilateral_landmarks_return_unavailable_estimates(self):
+        estimates = calculate_bilateral_estimates(None)
+
+        self.assertTrue(all(value is None for value in estimates.values()))
+
+    def test_rep_estimates_average_only_available_frames(self):
+        rep = {"start_frame": 0, "bottom_frame": 1, "end_frame": 2}
+        frame_data = [
+            {"measurements": {"bilateral_estimates": {
+                "stance_width_to_shoulder_width_ratio": 0.9,
+                "left_toe_out_angle_degrees": 25.0,
+            }}},
+            {"measurements": {"bilateral_estimates": {
+                "stance_width_to_shoulder_width_ratio": 1.1,
+                "left_toe_out_angle_degrees": None,
+            }}},
+            {"measurements": {}},
+        ]
+
+        metrics = _compute_rep_metrics(rep, frame_data, fps=30.0)
+
+        self.assertEqual(
+            metrics["bilateral_estimates"]["stance_width_to_shoulder_width_ratio"],
+            1.0,
+        )
+        self.assertEqual(metrics["bilateral_estimate_samples"]["stance_width_to_shoulder_width_ratio"], 2)
+        self.assertEqual(metrics["bilateral_estimates"]["left_toe_out_angle_degrees"], 25.0)
+        self.assertEqual(metrics["bilateral_estimate_samples"]["left_toe_out_angle_degrees"], 1)
+
+
 class TestRepCounter(unittest.TestCase):
 
     def test_single_clear_repetition(self):
@@ -124,18 +199,47 @@ class TestAssessmentRules(unittest.TestCase):
         self.assertIsInstance(standards["criteria"], list)
         self.assertGreater(len(standards["criteria"]), 0)
 
-    def test_side_view_unavailable_criteria_cannot_assess(self):
-        """Criteria marked side_view_assessable=false must return Cannot assess."""
+    def test_ungraded_criteria_cannot_assess(self):
+        """Criteria without verified acceptance ranges remain Cannot assess."""
         standards = load_standards()
         rep = self._make_rep_info()
         findings = assess_repetition(rep, standards, {})
         side_locked = [
             f for f in findings
-            if f["result"] == "Cannot assess"
-            and "side" in f.get("explanation", "").lower()
+            if f["criterion"] in {
+                "Stance Width and Toe Angle",
+                "Knee Lateral Tracking (Knees Shoved Out)",
+            }
         ]
-        # At least stance-width and knee-lateral-tracking should be cannot-assess
         self.assertGreaterEqual(len(side_locked), 2)
+        self.assertTrue(all(f["result"] == "Cannot assess" for f in side_locked))
+
+    def test_bilateral_estimates_do_not_change_ungraded_statuses(self):
+        """Measurements alone must not assign PASS/FAIL without verified ranges."""
+        standards = load_standards()
+        estimates = {
+            "stance_width_to_shoulder_width_ratio": 1.0,
+            "left_toe_out_angle_degrees": 30.0,
+            "right_toe_out_angle_degrees": 30.0,
+            "left_knee_toe_alignment_degrees": 5.0,
+            "right_knee_toe_alignment_degrees": 5.0,
+        }
+
+        findings = assess_repetition(
+            self._make_rep_info(),
+            standards,
+            {"bilateral_estimates": estimates},
+        )
+        measurement_only = [
+            finding for finding in findings
+            if "Stance Width" in finding["criterion"]
+            or "Knee Lateral Tracking" in finding["criterion"]
+        ]
+
+        self.assertEqual(len(measurement_only), 2)
+        self.assertTrue(
+            all(finding["result"] == "Cannot assess" for finding in measurement_only)
+        )
 
     def test_all_findings_have_required_keys(self):
         """Every finding must include the required output fields."""

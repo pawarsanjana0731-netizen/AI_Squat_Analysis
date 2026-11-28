@@ -112,3 +112,115 @@ def calculate_measurements(points: Dict[str, Any], barbell_center: Optional[tupl
         "bar_midfoot_offset_ratio": bar_offset_ratio,
         "midfoot_point": midfoot,
     }
+
+
+def _visible_world_point(
+    pose: Dict[str, Any],
+    side: str,
+    landmark: str,
+) -> Optional[Dict[str, float]]:
+    image_point = pose.get("bilateral_points", {}).get(side, {}).get(landmark)
+    world_point = pose.get("bilateral_world_points", {}).get(side, {}).get(landmark)
+    if not image_point or image_point.get("visibility", 0) < 0.5 or not world_point:
+        return None
+
+    try:
+        coordinates = {axis: float(world_point[axis]) for axis in ("x", "y", "z")}
+    except (KeyError, TypeError, ValueError):
+        return None
+    return coordinates if all(math.isfinite(value) for value in coordinates.values()) else None
+
+
+def _distance_3d(first: Dict[str, float], second: Dict[str, float]) -> float:
+    return math.sqrt(sum((first[axis] - second[axis]) ** 2 for axis in ("x", "y", "z")))
+
+
+def _horizontal_vector(
+    start: Dict[str, float],
+    end: Dict[str, float],
+) -> tuple[float, float]:
+    return end["x"] - start["x"], end["z"] - start["z"]
+
+
+def _vector_length(vector: tuple[float, float]) -> float:
+    return math.hypot(vector[0], vector[1])
+
+
+def calculate_bilateral_estimates(pose: Optional[Dict[str, Any]]) -> Dict[str, Optional[float]]:
+    """Estimate stance, toe, and knee-to-foot geometry from visible 3D landmarks.
+
+    These measurements are informational only; no pass/fail thresholds are applied.
+    """
+    empty_estimates = {
+        "stance_width_to_shoulder_width_ratio": None,
+        "left_toe_out_angle_degrees": None,
+        "right_toe_out_angle_degrees": None,
+        "left_knee_toe_alignment_degrees": None,
+        "right_knee_toe_alignment_degrees": None,
+    }
+    if not pose:
+        return empty_estimates
+
+    points = {}
+    for side in ("left", "right"):
+        points[side] = {
+            name: _visible_world_point(pose, side, name)
+            for name in ("shoulder", "hip", "heel", "foot_index", "knee", "ankle")
+        }
+
+    left, right = points["left"], points["right"]
+    estimates = dict(empty_estimates)
+    if left["heel"] and right["heel"] and left["shoulder"] and right["shoulder"]:
+        shoulder_width = _distance_3d(left["shoulder"], right["shoulder"])
+        if shoulder_width > 0:
+            estimates["stance_width_to_shoulder_width_ratio"] = round(
+                _distance_3d(left["heel"], right["heel"]) / shoulder_width,
+                3,
+            )
+
+    if left["hip"] and right["hip"]:
+        lateral = _horizontal_vector(left["hip"], right["hip"])
+        lateral_length = _vector_length(lateral)
+        if lateral_length > 0:
+            lateral_unit = (lateral[0] / lateral_length, lateral[1] / lateral_length)
+            forward_unit = (-lateral_unit[1], lateral_unit[0])
+
+            for side in ("left", "right"):
+                foot_heel = points[side]["heel"]
+                foot_toe = points[side]["foot_index"]
+                if foot_heel and foot_toe:
+                    foot_vector = _horizontal_vector(foot_heel, foot_toe)
+                    foot_length = _vector_length(foot_vector)
+                    if foot_length > 0:
+                        lateral_component = abs(
+                            foot_vector[0] * lateral_unit[0]
+                            + foot_vector[1] * lateral_unit[1]
+                        )
+                        forward_component = abs(
+                            foot_vector[0] * forward_unit[0]
+                            + foot_vector[1] * forward_unit[1]
+                        )
+                        estimates[f"{side}_toe_out_angle_degrees"] = round(
+                            math.degrees(math.atan2(lateral_component, forward_component)),
+                            1,
+                        )
+
+                knee = points[side]["knee"]
+                ankle = points[side]["ankle"]
+                if foot_heel and foot_toe and knee and ankle:
+                    foot_vector = _horizontal_vector(foot_heel, foot_toe)
+                    knee_vector = _horizontal_vector(ankle, knee)
+                    foot_length = _vector_length(foot_vector)
+                    knee_length = _vector_length(knee_vector)
+                    if foot_length > 0 and knee_length > 0:
+                        cosine = (
+                            foot_vector[0] * knee_vector[0]
+                            + foot_vector[1] * knee_vector[1]
+                        ) / (foot_length * knee_length)
+                        cosine = max(-1.0, min(1.0, cosine))
+                        estimates[f"{side}_knee_toe_alignment_degrees"] = round(
+                            math.degrees(math.acos(cosine)),
+                            1,
+                        )
+
+    return estimates

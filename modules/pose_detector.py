@@ -1,9 +1,10 @@
 """Body landmark detection module using MediaPipe Pose.
 
-Extracts side-view human body landmarks including:
+Extracts bilateral human body landmarks including:
 - Shoulder, Hip, Knee, Ankle (primary joints)
 - Heel, Foot Index (Toe) for calculating Midfoot balance reference
 - Ear and Eye for estimating head and eye gaze direction
+- World landmarks for oblique-view spatial estimates
 """
 
 from typing import Any, Dict, Optional
@@ -37,7 +38,7 @@ class PoseDetector:
         )
 
     def detect(self, frame) -> Optional[Dict[str, Any]]:
-        """Process a BGR frame and return detected side-view landmarks."""
+        """Process a BGR frame and return dominant-side and bilateral landmarks."""
         height, width = frame.shape[:2]
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         result = self._pose.process(rgb_frame)
@@ -45,22 +46,37 @@ class PoseDetector:
             return None
 
         raw_landmarks = result.pose_landmarks.landmark
+        raw_world_landmarks = (
+            result.pose_world_landmarks.landmark
+            if result.pose_world_landmarks
+            else None
+        )
         sides_data = {}
+        world_sides_data = {}
 
         for side in ("left", "right"):
             side_prefix = side.upper()
             points = {}
+            world_points = {}
             for name, landmark_suffix in self.TARGET_LANDMARKS.items():
                 attr_name = f"{side_prefix}_{landmark_suffix}"
                 landmark_enum = getattr(self._pose_api.PoseLandmark, attr_name, None)
                 if landmark_enum is not None:
-                    item = raw_landmarks[landmark_enum.value]
+                    landmark_index = landmark_enum.value
+                    item = raw_landmarks[landmark_index]
                     points[name] = {
                         "x": round(float(item.x * width), 2),
                         "y": round(float(item.y * height), 2),
                         "visibility": round(float(item.visibility), 3),
                         "is_observed": bool(item.visibility >= 0.5),
                     }
+                    if raw_world_landmarks:
+                        world_item = raw_world_landmarks[landmark_index]
+                        world_points[name] = {
+                            "x": float(world_item.x),
+                            "y": float(world_item.y),
+                            "z": float(world_item.z),
+                        }
             
             # Compute Midfoot estimate if heel and toe (foot_index) are visible
             heel = points.get("heel")
@@ -86,6 +102,7 @@ class PoseDetector:
                 }
 
             sides_data[side] = points
+            world_sides_data[side] = world_points
 
         # Choose the dominant side based on visibility of core leg joints (hip, knee, ankle)
         def score_side(pts: Dict[str, Any]) -> float:
@@ -100,6 +117,8 @@ class PoseDetector:
             "side": dominant_side,
             "confidence": round(avg_confidence, 3),
             "points": dominant_points,
+            "bilateral_points": sides_data,
+            "bilateral_world_points": world_sides_data,
         }
 
     def close(self):

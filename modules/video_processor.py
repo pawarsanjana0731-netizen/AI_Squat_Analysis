@@ -21,7 +21,10 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 import cv2
 
-from AI_Squat_Analysis.modules.angle_calculator import calculate_measurements
+from AI_Squat_Analysis.modules.angle_calculator import (
+    calculate_bilateral_estimates,
+    calculate_measurements,
+)
 from AI_Squat_Analysis.modules.barbell_tracker import BarbellRoiTracker
 from AI_Squat_Analysis.modules.pose_detector import PoseDetector
 from AI_Squat_Analysis.modules.rep_counter import detect_repetitions
@@ -162,6 +165,7 @@ def process_video(
             # Measurements using current bar center
             bar_center = barbell["center"] if barbell else None
             measurements = calculate_measurements(pts, bar_center)
+            measurements["bilateral_estimates"] = calculate_bilateral_estimates(pose)
 
             frame_data.append({
                 "pose": pose,
@@ -234,12 +238,11 @@ def process_video(
             "repetition_count": len(analyses),
             "barbell_tracking": bar_tracking_info,
             "limitations": [
-                "All angles are 2D image-plane estimates; they are not 3D measurements.",
-                "Hip crease depth is estimated from body proportion landmarks, not from clothing crease detection.",
-                "Stance width and toe angle (Ref. pp. 22-23) cannot be assessed from a side view.",
-                "Lateral knee tracking / 'knees out' (Ref. pp. 24-25) cannot be assessed from a side view.",
+                "Joint angles are 2D image-plane estimates; bilateral geometry uses approximate MediaPipe world landmarks, not calibrated 3D measurements.",
+                "Squat depth compares hip and knee landmarks; it does not directly locate the clothing crease or patella boundary.",
+                "Stance width, toe-out angle, and knee-to-foot alignment are informational estimates only; their statuses remain Cannot assess until verified acceptance ranges are available.",
+                "An oblique camera may reduce the reliability of measurements designed for a side view.",
                 "Barbell tracking requires a manually placed ROI and may drift if the bar is obscured.",
-                "Measurement accuracy improves when the lifter is filmed from directly to the side.",
             ],
             "source_document": standards.get("source_document", ""),
             "repetitions": analyses,

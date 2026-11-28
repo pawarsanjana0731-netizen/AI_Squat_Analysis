@@ -39,38 +39,130 @@ def _read_first_frame(video_bytes: bytes, suffix: str):
         tmp_path.unlink(missing_ok=True)
 
 
-def _result_badge(result: str) -> str:
-    """Return a coloured emoji badge for the finding result."""
+def result_badge(result: str) -> str:
+    """Return a compact status badge for the finding result."""
     return {
-        "Meets standard": "✅ Meets standard",
-        "Does not meet standard": "❌ Does not meet standard",
-        "Cannot assess": "⚠️ Cannot assess",
+        "Meets standard": "✅ PASS",
+        "Does not meet standard": "❌ FAIL",
+        "Cannot assess": "⚠️ CANNOT ASSESS",
     }.get(result, result)
 
 
 def _render_finding(finding: dict):
-    """Render a single assessment finding in an expander."""
-    badge = _result_badge(finding["result"])
-    with st.expander(f"{badge} — {finding['criterion']}", expanded=(finding["result"] == "Does not meet standard")):
-        col1, col2 = st.columns(2)
-        col1.metric("Result", finding["result"])
-        col2.caption(f"Source: {finding['source_reference']}")
+    """Compatibility wrapper retained for focused finding details."""
+    _render_criterion_card(finding["criterion"], finding["result"], finding)
+
+
+CRITERIA_UI = [
+    ("squat_depth", "Squat depth"),
+    ("bar_over_midfoot", "Barbell balance"),
+    ("torso_back_angle", "Back angle"),
+    ("hip_drive", "Hip drive"),
+    ("head_eye_gaze", "Head and eye gaze"),
+    ("stance_width", "Stance width"),
+    ("toe_angle", "Toe angle"),
+    ("knee_lateral_tracking", "Knee tracking"),
+]
+
+
+CRITERION_ALIASES = {
+    "squat depth": "squat_depth",
+    "barbell balance": "bar_over_midfoot",
+    "torso / back angle inclination": "torso_back_angle",
+    "hip drive initiation": "hip_drive",
+    "head and eye gaze direction": "head_eye_gaze",
+    "stance width and toe angle": None,
+    "knee lateral tracking (knees shoved out)": "knee_lateral_tracking",
+}
+
+
+def _criterion_key(name: str) -> str | None:
+    lowered = name.lower()
+    for alias, key in CRITERION_ALIASES.items():
+        if alias in lowered:
+            return key
+    return None
+
+
+def aggregate_criteria(report: dict) -> dict[str, dict]:
+    """Aggregate repetition findings into one result per UI criterion."""
+    grouped = {key: [] for key, _ in CRITERIA_UI}
+
+    for repetition in report.get("repetitions", []):
+        for finding in repetition.get("findings", []):
+            key = _criterion_key(finding["criterion"])
+            if key:
+                grouped[key].append(finding)
+            elif "stance width" in finding["criterion"].lower():
+                grouped["stance_width"].append(finding)
+                grouped["toe_angle"].append(finding)
+
+    aggregated = {}
+    for key, label in CRITERIA_UI:
+        findings = grouped[key]
+        if not findings:
+            aggregated[key] = {
+                "label": label,
+                "result": "Cannot assess",
+                "finding": {
+                    "explanation": "No repetition data was available for this criterion.",
+                    "feedback": "Upload a clear, fixed oblique-view squat video and retry the analysis.",
+                    "uncertainty": "No detected repetition.",
+                    "source_reference": "No measurement available",
+                },
+            }
+            continue
+
+        if any(f["result"] == "Does not meet standard" for f in findings):
+            result = "Does not meet standard"
+        elif any(f["result"] == "Cannot assess" for f in findings) and not any(
+            f["result"] == "Meets standard" for f in findings
+        ):
+            result = "Cannot assess"
+        elif all(f["result"] == "Meets standard" for f in findings):
+            result = "Meets standard"
+        else:
+            result = "Cannot assess"
+
+        representative = next(
+            (f for f in findings if f["result"] == result),
+            findings[0],
+        )
+        aggregated[key] = {
+            "label": label,
+            "result": result,
+            "finding": representative,
+        }
+    return aggregated
+
+
+def _render_criterion_card(label: str, result: str, finding: dict):
+    badge = result_badge(result)
+    if result == "Meets standard":
+        border = "#198754"
+    elif result == "Does not meet standard":
+        border = "#dc3545"
+    else:
+        border = "#ffc107"
+
+    with st.container(border=True):
+        st.markdown(
+            f"<div style='border-left:5px solid {border}; padding-left:12px;'>"
+            f"<strong>{label}</strong><br><span>{badge}</span></div>",
+            unsafe_allow_html=True,
+        )
+        st.write(finding.get("explanation", "No explanation was available."))
+        if result == "Does not meet standard":
+            st.error(f"**Improvement:** {finding.get('feedback', 'Review your squat technique.')}")
+        else:
+            st.caption(f"Suggestion: {finding.get('feedback', 'No additional suggestion.')}")
 
         meas = finding.get("measurement", {})
-        if meas.get("value") is not None:
-            st.metric(
-                f"Measurement — {meas.get('name', '')}",
-                f"{meas['value']} {meas.get('unit', '')}",
+        if meas and meas.get("value") is not None:
+            st.caption(
+                f"Measurement: {meas['value']} {meas.get('unit', '')}"
             )
-            st.caption(f"Type: {meas.get('type', 'unknown')}")
-
-        st.write("**Explanation:**", finding.get("explanation", "—"))
-        st.info(f"**Feedback:** {finding.get('feedback', '—')}")
-        st.caption(f"⚠ Uncertainty: {finding.get('uncertainty', '—')}")
-        ts = finding.get("timestamp")
-        frame = finding.get("frame")
-        if ts or frame is not None:
-            st.caption(f"Timestamp: {ts or '—'} | Frame: {frame}")
+        st.caption(f"Source: {finding.get('source_reference', '—')}")
 
 
 # ---------------------------------------------------------------------------
@@ -86,32 +178,41 @@ def main():
 
     st.title("🏋️ AI Squat Analysis")
     st.write(
-        "Upload a **side-view** video of barbell squats to automatically detect "
+        "Upload one **fixed 45° oblique-view** video of barbell squats to automatically detect "
         "pose landmarks, estimate angles, track the barbell, count repetitions, "
         "and receive structured technique feedback."
     )
 
     with st.expander("ℹ️ What this tool assesses and what it cannot", expanded=False):
         st.markdown("""
-**Assessable from a side-view camera:**
+**Recording setup for one video:**
+- Place a fixed camera roughly halfway between a side and front view (about 45°).
+- Keep the full body, both feet, and the barbell visible throughout the set.
+- The oblique view can reduce the reliability of measurements designed for a side view.
+
+**Existing source-backed assessments:**
 - Squat depth (hip crease vs. top of patella)
 - Barbell balance over midfoot
 - Back / torso angle inclination
 - Hip drive initiation
 - Head and eye gaze direction
 
-**Cannot be assessed from a side-view camera** (require front/rear camera):
-- Stance width (shoulder-width heels)
-- Toe angle (~30°)
-- Lateral knee tracking ("knees shoved out")
+**Measurement-only estimates:**
+- Stance width relative to shoulder width
+- Left/right toe-out angle
+- Left/right knee-to-foot alignment angle
 
-All measurements are **2D image-plane estimates**, not 3D measurements.
+These three measurements do not affect criterion status. Their status remains
+**CANNOT ASSESS** until verified acceptance ranges are available.
+
+Joint angles are **2D image-plane estimates**. Bilateral geometry uses MediaPipe
+world-landmark estimates. Neither measurement type is a validated 3D assessment.
         """)
 
     # --- File Upload ---
     st.subheader("1. Upload your video")
     uploaded_file = st.file_uploader(
-        f"Choose a side-view squat video (MP4, MOV, AVI — max {MAX_VIDEO_SECONDS}s)",
+        f"Choose one oblique-view squat video (MP4, MOV, AVI, MKV — max {MAX_VIDEO_SECONDS}s)",
         type=["mp4", "mov", "avi", "mkv"],
     )
     if not uploaded_file:
@@ -191,52 +292,144 @@ All measurements are **2D image-plane estimates**, not 3D measurements.
     st.header("📊 Results")
 
     # Summary metrics
-    col_a, col_b, col_c = st.columns(3)
-    col_a.metric("Repetitions detected", report["repetition_count"])
-    col_b.metric("Barbell tracking", "On" if report["barbell_tracking"]["enabled"] else "Off")
-    col_c.metric("Bar tracked frames", report["barbell_tracking"]["tracked_points"])
+    aggregated = aggregate_criteria(report)
+    passed = sum(1 for item in aggregated.values() if item["result"] == "Meets standard")
+    failed = sum(1 for item in aggregated.values() if item["result"] == "Does not meet standard")
+    cannot = sum(1 for item in aggregated.values() if item["result"] == "Cannot assess")
+
+    summary_a, summary_b, summary_c, summary_d = st.columns(4)
+    summary_a.metric("Repetitions detected", report["repetition_count"])
+    summary_b.metric("Criteria passed", f"{passed}/8")
+    summary_c.metric("Criteria failed", f"{failed}/8")
+    summary_d.metric("Cannot assess", f"{cannot}/8")
 
     st.info(f"**Overall summary:** {report['overall_summary']}")
 
-    if report["barbell_tracking"]["enabled"]:
-        st.caption(f"Barbell status: {report['barbell_tracking']['status']}")
-
-    # Limitations notice
-    with st.expander("Known limitations of this analysis", expanded=False):
-        for lim in report.get("limitations", []):
-            st.markdown(f"- {lim}")
-
-    # --- Repetition findings ---
-    st.subheader("Repetition-by-Repetition Findings")
+    st.subheader("8-criterion checklist")
     if not report["repetitions"]:
         st.warning(
             "No clear squat repetitions were detected. Possible causes:\n"
             "- Video too short or movement range too small.\n"
             "- Hips not visible or landmark detection failed.\n"
-            "- Camera not positioned to the side of the lifter."
+            "- Camera not fixed at an oblique angle to the lifter."
         )
-    else:
-        for rep_analysis in report["repetitions"]:
-            with st.container():
-                st.markdown(
-                    f"### Rep {rep_analysis['repetition']} "
-                    f"— bottom at {rep_analysis['bottom_timestamp']}"
-                )
-                # Measurements
-                meas = rep_analysis.get("measurements", {})
-                mcol1, mcol2, mcol3 = st.columns(3)
-                ka = meas.get("knee_angle_degrees")
-                ba = meas.get("back_angle_from_horizontal_degrees")
-                hd = meas.get("hip_drop_relative_to_knee_px")
-                mcol1.metric("Knee angle (2D est.)", f"{ka:.1f}°" if ka else "—")
-                mcol2.metric("Back/horiz angle (2D)", f"{ba:.1f}°" if ba else "—")
-                mcol3.metric("Hip below knee (2D)", f"{hd:.0f}px" if hd is not None else "—",
-                             help="Positive = hip is lower than knee level (at depth)")
+    for left_key, right_key in [
+        ("squat_depth", "bar_over_midfoot"),
+        ("torso_back_angle", "hip_drive"),
+        ("head_eye_gaze", "stance_width"),
+        ("toe_angle", "knee_lateral_tracking"),
+    ]:
+        left, right = st.columns(2)
+        with left:
+            item = aggregated[left_key]
+            _render_criterion_card(item["label"], item["result"], item["finding"])
+        with right:
+            item = aggregated[right_key]
+            _render_criterion_card(item["label"], item["result"], item["finding"])
 
-                # Findings
-                for finding in rep_analysis.get("findings", []):
-                    _render_finding(finding)
-                st.divider()
+    st.subheader("Repetition measurements")
+    st.caption(
+        "Stance width, toe angle, and knee-to-foot alignment are estimates only; "
+        "they do not change the CANNOT ASSESS status."
+    )
+    for repetition in report["repetitions"]:
+        with st.expander(
+            f"Rep {repetition['repetition']} — bottom at {repetition['bottom_timestamp']}",
+            expanded=False,
+        ):
+            measurements = repetition.get("measurements", {})
+            rep_metrics = repetition.get("rep_metrics", {})
+
+            def format_measurement(value, unit, precision=1):
+                return "—" if value is None else f"{value:.{precision}f}{unit}"
+
+            first_row = st.columns(3)
+            first_row[0].metric(
+                "Knee angle (2D)",
+                format_measurement(measurements.get("knee_angle_degrees"), "°"),
+            )
+            first_row[1].metric(
+                "Back angle (2D)",
+                format_measurement(measurements.get("back_angle_from_horizontal_degrees"), "°"),
+            )
+            first_row[2].metric(
+                "Hip below knee",
+                format_measurement(measurements.get("hip_drop_relative_to_knee_px"), " px"),
+            )
+
+            second_row = st.columns(3)
+            second_row[0].metric(
+                "Head tilt (2D)",
+                format_measurement(measurements.get("head_tilt_degrees"), "°"),
+            )
+            second_row[1].metric(
+                "Bar-midfoot offset",
+                format_measurement(
+                    rep_metrics.get("bar_midfoot_max_offset_ratio"),
+                    " foot lengths",
+                    precision=3,
+                ),
+            )
+            second_row[2].metric(
+                "Hip-drive ratio",
+                format_measurement(rep_metrics.get("hip_drive_ascent_ratio"), "", precision=2),
+            )
+
+            bilateral = measurements.get("bilateral_estimates", {})
+            estimate_samples = measurements.get("bilateral_estimate_samples", {})
+
+            def format_pair(left_value, right_value, unit, precision=1):
+                left_text = format_measurement(left_value, unit, precision)
+                right_text = format_measurement(right_value, unit, precision)
+                return f"L {left_text} / R {right_text}"
+
+            third_row = st.columns(3)
+            third_row[0].metric(
+                "Estimated stance width",
+                format_measurement(
+                    bilateral.get("stance_width_to_shoulder_width_ratio"),
+                    "× shoulder width",
+                    precision=3,
+                ),
+            )
+            third_row[1].metric(
+                "Estimated toe-out angle (L/R)",
+                format_pair(
+                    bilateral.get("left_toe_out_angle_degrees"),
+                    bilateral.get("right_toe_out_angle_degrees"),
+                    "°",
+                ),
+            )
+            third_row[2].metric(
+                "Estimated knee-to-foot angle (L/R)",
+                format_pair(
+                    bilateral.get("left_knee_toe_alignment_degrees"),
+                    bilateral.get("right_knee_toe_alignment_degrees"),
+                    "°",
+                ),
+            )
+            st.caption(
+                "Stance ratio compares heel separation with shoulder width. Toe angle is "
+                "relative to the hip axis; knee-to-foot alignment is a proxy comparing the horizontal "
+                "ankle-to-knee and heel-to-toe directions. Values average available "
+                "landmarks across the repetition."
+            )
+            st.caption(
+                "Usable frames — stance: "
+                f"{estimate_samples.get('stance_width_to_shoulder_width_ratio', 0)}, "
+                "toe L/R: "
+                f"{estimate_samples.get('left_toe_out_angle_degrees', 0)}/"
+                f"{estimate_samples.get('right_toe_out_angle_degrees', 0)}, "
+                "knee L/R: "
+                f"{estimate_samples.get('left_knee_toe_alignment_degrees', 0)}/"
+                f"{estimate_samples.get('right_knee_toe_alignment_degrees', 0)}."
+            )
+
+    with st.expander("Measurement details and known limitations", expanded=False):
+        if report["barbell_tracking"]["enabled"]:
+            st.caption(f"Barbell status: {report['barbell_tracking']['status']}")
+        for lim in report.get("limitations", []):
+            st.markdown(f"- {lim}")
 
     # --- Annotated video ---
     st.subheader("Annotated Video")

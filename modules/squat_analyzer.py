@@ -48,6 +48,29 @@ def _compute_rep_metrics(
     if bottom < len(frame_data):
         bottom_offset = frame_data[bottom].get("measurements", {}).get("bar_midfoot_offset_ratio")
 
+    bilateral_values = {
+        "stance_width_to_shoulder_width_ratio": [],
+        "left_toe_out_angle_degrees": [],
+        "right_toe_out_angle_degrees": [],
+        "left_knee_toe_alignment_degrees": [],
+        "right_knee_toe_alignment_degrees": [],
+    }
+    for fi in range(start, min(end + 1, len(frame_data))):
+        estimates = frame_data[fi].get("measurements", {}).get("bilateral_estimates", {})
+        for name, values in bilateral_values.items():
+            value = estimates.get(name)
+            if value is not None:
+                values.append(value)
+
+    bilateral_estimates = {
+        name: round(sum(values) / len(values), 3) if values else None
+        for name, values in bilateral_values.items()
+    }
+    bilateral_estimate_samples = {
+        name: len(values)
+        for name, values in bilateral_values.items()
+    }
+
     # --- Hip Drive: compare hip and shoulder velocities in first 15 frames of ascent ---
     hip_drive_ratio = None
     ascent_start = bottom + 1
@@ -78,6 +101,8 @@ def _compute_rep_metrics(
         "bar_midfoot_max_offset_ratio": round(float(max_offset), 3) if max_offset is not None else None,
         "bar_midfoot_bottom_offset_ratio": round(float(bottom_offset), 3) if bottom_offset is not None else None,
         "hip_drive_ascent_ratio": hip_drive_ratio,
+        "bilateral_estimates": bilateral_estimates,
+        "bilateral_estimate_samples": bilateral_estimate_samples,
     }
 
 
@@ -103,6 +128,9 @@ def analyze_repetitions(
         barbell = obs.get("barbell")
 
         rep_metrics = _compute_rep_metrics(rep, frame_data, fps)
+        measurements = dict(measurements)
+        measurements["bilateral_estimates"] = rep_metrics["bilateral_estimates"]
+        measurements["bilateral_estimate_samples"] = rep_metrics["bilateral_estimate_samples"]
 
         rep_info = {
             "repetition": rep["repetition"],
